@@ -21,7 +21,16 @@ const nextConfig: NextConfig = {
     ],
   },
   async rewrites() {
+    // Beagine app links (QR codes, texts) live on beagine.com but are served
+    // by the Beagine API: specialist pages (/k), invite pages (/r) and the
+    // "stop texts" page (/o). The address bar keeps showing beagine.com.
+    const beagineApi = process.env.BEAGINE_API_ORIGIN || "https://beagine-mobile.onrender.com";
     return [
+      { source: "/k/:slug", destination: `${beagineApi}/k/:slug` },
+      { source: "/k/:slug/:rest*", destination: `${beagineApi}/k/:slug/:rest*` },
+      { source: "/r/:code", destination: `${beagineApi}/r/:code` },
+      { source: "/r/:code/:rest*", destination: `${beagineApi}/r/:code/:rest*` },
+      { source: "/o/:token", destination: `${beagineApi}/o/:token` },
       {
         source: "/ingest/static/:path*",
         destination: "https://us-assets.i.posthog.com/static/:path*",
