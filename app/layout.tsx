@@ -3,6 +3,7 @@ import { Big_Shoulders, Google_Sans_Flex, Imperial_Script, Lora } from "next/fon
 import { MotionProvider } from "@/providers/MotionProvider";
 import { CustomCursor } from "@/components/CustomCursor";
 import { Nav } from "@/components/Nav";
+import { Snowfall } from "@/components/Snowfall";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 
@@ -83,6 +84,7 @@ export default function RootLayout({
         <CustomCursor />
         <Nav />
         <MotionProvider>{children}</MotionProvider>
+        <Snowfall />
         <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID || "G-PLACEHOLDER"} />
       </body>
     </html>
