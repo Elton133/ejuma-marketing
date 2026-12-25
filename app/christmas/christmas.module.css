@@ -1,0 +1,124 @@
+/* Warm orange-gold glow behind the card, like candlelight. */
+.glow {
+  position: absolute;
+  inset: -20% -10% auto;
+  height: 90vh;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(255, 95, 21, 0.22), transparent 60%),
+    radial-gradient(ellipse at 20% 10%, rgba(250, 204, 21, 0.08), transparent 50%),
+    radial-gradient(ellipse at 85% 20%, rgba(244, 63, 94, 0.08), transparent 50%);
+  pointer-events: none;
+}
+
+/* One light on the string: a coloured bulb with a soft halo that twinkles. */
+.bulb {
+  position: absolute;
+  width: 10px;
+  height: 14px;
+  margin-left: -5px;
+  border-radius: 50% 50% 45% 45%;
+  background: var(--bulb);
+  box-shadow: 0 0 12px 3px var(--bulb);
+  animation: twinkle 2.6s ease-in-out infinite;
+}
+
+.bulb::before {
+  /* the little cap where it hangs from the wire */
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 2px;
+  width: 6px;
+  height: 5px;
+  border-radius: 2px;
+  background: #3f3f46;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 14px 4px var(--bulb);
+  }
+  50% {
+    opacity: 0.45;
+    box-shadow: 0 0 4px 1px var(--bulb);
+  }
+}
+
+/* Golden sparkles drifting down. */
+.sparkle {
+  position: absolute;
+  top: -10px;
+  border-radius: 9999px;
+  background: #fde68a;
+  box-shadow: 0 0 8px 2px rgba(253, 230, 138, 0.6);
+  opacity: 0;
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes fall {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(var(--drift), 105vh, 0);
+    opacity: 0;
+  }
+}
+
+/* The card fades up, line by line. */
+.rise {
+  opacity: 0;
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Ben bobs gently. */
+.ben {
+  animation:
+    rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards,
+    bob 3.2s ease-in-out 1s infinite;
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulb,
+  .sparkle,
+  .ben,
+  .rise {
+    animation: none;
+    opacity: 1;
+  }
+  .sparkle {
+    display: none;
+  }
+}
