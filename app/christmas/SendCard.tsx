@@ -49,40 +49,40 @@ export function SendCard({ initialFrom }: { initialFrom: string }) {
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${text} ${link}`)}`;
 
   return (
-    <section className={`${styles.rise} mt-16 w-full rounded-[2rem] border border-white/10 bg-white/[0.04] p-6 text-left sm:p-8`} style={{ animationDelay: "0.75s" }} aria-labelledby="send-card">
-      <h2 id="send-card" className="text-2xl font-semibold text-white">
-        Pass the warmth on <span aria-hidden>🎄</span>
+    <section className={`${styles.rise} mt-8 w-full rounded-[28px] border border-white/15 bg-black/15 p-6 text-left sm:p-7`} style={{ animationDelay: "0.5s" }} aria-labelledby="send-card">
+      <h2 id="send-card" className="text-xl font-semibold text-white">
+        Send this card to someone <span aria-hidden>🎄</span>
       </h2>
-      <p className="mt-2 text-white/60">Send this card to someone you love. Add their name and it&apos;s made just for them.</p>
+      <p className="mt-1.5 text-sm text-white/70">Add their name and it&apos;s made just for them.</p>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-1.5 block text-sm text-white/50">Their name</span>
+          <span className="mb-1.5 block text-sm text-white/70">Their name</span>
           <input
             value={to}
             onChange={(e) => setTo(e.target.value)}
             maxLength={24}
             placeholder="e.g. Auntie Ama"
             autoComplete="off"
-            className="w-full rounded-2xl border border-white/10 bg-black/40 px-4 py-3.5 text-white outline-none transition-colors placeholder:text-white/30 focus:border-[#ff5f15]"
+            className="w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3.5 text-white outline-none transition-colors placeholder:text-white/40 focus:border-white/60"
           />
         </label>
         <label className="block">
-          <span className="mb-1.5 block text-sm text-white/50">Your name</span>
+          <span className="mb-1.5 block text-sm text-white/70">Your name</span>
           <input
             value={from}
             onChange={(e) => setFrom(e.target.value)}
             maxLength={24}
             placeholder="e.g. Kofi"
             autoComplete="given-name"
-            className="w-full rounded-2xl border border-white/10 bg-black/40 px-4 py-3.5 text-white outline-none transition-colors placeholder:text-white/30 focus:border-[#ff5f15]"
+            className="w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3.5 text-white outline-none transition-colors placeholder:text-white/40 focus:border-white/60"
           />
         </label>
       </div>
 
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+      <div className="mt-5 flex flex-col gap-3">
         {canShare ? (
-          <button type="button" onClick={share} className="flex-1 rounded-full bg-[#ff5f15] px-6 py-4 text-sm font-semibold text-black transition-opacity hover:opacity-90">
+          <button type="button" onClick={share} className="flex-1 rounded-full bg-[#f3ebdd] px-6 py-4 text-sm font-semibold text-[#9b141c] transition-opacity hover:opacity-90">
             Send card
           </button>
         ) : null}
@@ -91,7 +91,7 @@ export function SendCard({ initialFrom }: { initialFrom: string }) {
           target="_blank"
           rel="noopener noreferrer"
           className={`flex flex-1 items-center justify-center gap-2 rounded-full px-6 py-4 text-sm font-semibold transition-opacity hover:opacity-90 ${
-            canShare ? "border border-white/15 text-white" : "bg-[#ff5f15] text-black"
+            canShare ? "border border-white/25 text-white" : "bg-[#f3ebdd] text-[#9b141c]"
           }`}
         >
           <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
@@ -99,12 +99,12 @@ export function SendCard({ initialFrom }: { initialFrom: string }) {
           </svg>
           WhatsApp
         </a>
-        <button type="button" onClick={copy} className="flex-1 rounded-full border border-white/15 px-6 py-4 text-sm font-semibold text-white transition-colors hover:bg-white/5" aria-live="polite">
+        <button type="button" onClick={copy} className="flex-1 rounded-full border border-white/25 px-6 py-4 text-sm font-semibold text-white transition-colors hover:bg-white/10" aria-live="polite">
           {copied ? "Link copied ✓" : "Copy link"}
         </button>
       </div>
 
-      <a href={link} target="_blank" rel="noopener noreferrer" className="mt-4 block truncate text-center text-xs text-white/35 transition-colors hover:text-white/60">
+      <a href={link} target="_blank" rel="noopener noreferrer" className="mt-4 block truncate text-center text-xs text-white/55 transition-colors hover:text-white/80">
         Preview their card ↗
       </a>
     </section>
