@@ -1,16 +1,75 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { christmasLink, christmasShareText } from "@/lib/christmas";
+import { CHRISTMAS_PATH, christmasLink, christmasShareText } from "@/lib/christmas";
 import styles from "./christmas.module.css";
+
+const noSubscribe = () => () => {};
+
+/**
+ * Right under the card: save it as a picture to post (the phone's share sheet
+ * offers Save Image, Instagram, WhatsApp Status; computers download it), or
+ * jump to "Send this card to someone".
+ */
+export function CardActions({ to, from }: { to: string; from: string }) {
+  const [saving, setSaving] = useState(false);
+
+  const saveImage = async () => {
+    const params = new URLSearchParams();
+    if (to) params.set("to", to);
+    if (from) params.set("from", from);
+    const url = `${CHRISTMAS_PATH}/image${params.size ? `?${params}` : ""}`;
+    const name = `beagine-christmas${to ? `-${to.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}` : ""}.png`;
+    setSaving(true);
+    try {
+      const blob = await (await fetch(url)).blob();
+      const file = new File([blob], name, { type: "image/png" });
+      if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file] }).catch(() => undefined);
+      } else {
+        const href = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = href;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(href), 10_000);
+      }
+    } catch {
+      window.open(url, "_blank"); // couldn't fetch it here: open the picture to save by hand
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const goToSend = () => {
+    document.getElementById("send-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.setTimeout(() => document.getElementById("send-to-name")?.focus({ preventScroll: true }), 500);
+  };
+
+  return (
+    <div className={`${styles.rise} mt-4 grid w-full grid-cols-2 gap-3`} style={{ animationDelay: "0.35s" }}>
+      <button
+        type="button"
+        onClick={saveImage}
+        disabled={saving}
+        className="rounded-full bg-[#f3ebdd] px-4 py-3.5 text-sm font-semibold text-[#9b141c] transition-opacity hover:opacity-90 disabled:opacity-70"
+      >
+        {saving ? "Getting it ready…" : "Save image"}
+      </button>
+      <button type="button" onClick={goToSend} className="rounded-full border border-white/30 px-4 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10">
+        Send to someone ↓
+      </button>
+    </div>
+  );
+}
 
 /**
  * "Pass it on": their name and yours make a card link of its own, sent with
  * the phone's share sheet, WhatsApp, or copied. Someone who got a card finds
  * their own name already in "Your name".
  */
-const noSubscribe = () => () => {};
-
 export function SendCard({ initialFrom }: { initialFrom: string }) {
   const [to, setTo] = useState("");
   const [from, setFrom] = useState(initialFrom);
@@ -49,22 +108,23 @@ export function SendCard({ initialFrom }: { initialFrom: string }) {
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${text} ${link}`)}`;
 
   return (
-    <section className={`${styles.rise} mt-8 w-full rounded-[28px] border border-white/15 bg-black/15 p-6 text-left sm:p-7`} style={{ animationDelay: "0.5s" }} aria-labelledby="send-card">
-      <h2 id="send-card" className="text-xl font-semibold text-white">
+    <section className={`${styles.rise} mt-4 w-full scroll-mt-24 rounded-[28px] border border-white/15 bg-black/15 p-5 text-left sm:p-7`} style={{ animationDelay: "0.5s" }} aria-labelledby="send-card">
+      <h2 id="send-card" className="scroll-mt-28 text-xl font-semibold text-white">
         Send this card to someone <span aria-hidden>🎄</span>
       </h2>
-      <p className="mt-1.5 text-sm text-white/70">Add their name and it&apos;s made just for them.</p>
+      <p className="mt-1 text-sm text-white/70">Add their name and it&apos;s made just for them.</p>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+      <div className="mt-4 grid grid-cols-2 gap-3">
         <label className="block">
           <span className="mb-1.5 block text-sm text-white/70">Their name</span>
           <input
+            id="send-to-name"
             value={to}
             onChange={(e) => setTo(e.target.value)}
             maxLength={24}
             placeholder="e.g. Auntie Ama"
             autoComplete="off"
-            className="w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3.5 text-white outline-none transition-colors placeholder:text-white/40 focus:border-white/60"
+            className="w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-white outline-none transition-colors placeholder:text-white/40 focus:border-white/60"
           />
         </label>
         <label className="block">
@@ -75,14 +135,14 @@ export function SendCard({ initialFrom }: { initialFrom: string }) {
             maxLength={24}
             placeholder="e.g. Kofi"
             autoComplete="given-name"
-            className="w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3.5 text-white outline-none transition-colors placeholder:text-white/40 focus:border-white/60"
+            className="w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-white outline-none transition-colors placeholder:text-white/40 focus:border-white/60"
           />
         </label>
       </div>
 
-      <div className="mt-5 flex flex-col gap-3">
+      <div className="mt-4 grid grid-cols-2 gap-3">
         {canShare ? (
-          <button type="button" onClick={share} className="flex-1 rounded-full bg-[#f3ebdd] px-6 py-4 text-sm font-semibold text-[#9b141c] transition-opacity hover:opacity-90">
+          <button type="button" onClick={share} className="col-span-2 rounded-full bg-[#f3ebdd] px-6 py-3.5 text-sm font-semibold text-[#9b141c] transition-opacity hover:opacity-90">
             Send card
           </button>
         ) : null}
@@ -90,7 +150,7 @@ export function SendCard({ initialFrom }: { initialFrom: string }) {
           href={whatsapp}
           target="_blank"
           rel="noopener noreferrer"
-          className={`flex flex-1 items-center justify-center gap-2 rounded-full px-6 py-4 text-sm font-semibold transition-opacity hover:opacity-90 ${
+          className={`flex items-center justify-center gap-2 rounded-full px-4 py-3.5 text-sm font-semibold transition-opacity hover:opacity-90 ${
             canShare ? "border border-white/25 text-white" : "bg-[#f3ebdd] text-[#9b141c]"
           }`}
         >
@@ -99,7 +159,7 @@ export function SendCard({ initialFrom }: { initialFrom: string }) {
           </svg>
           WhatsApp
         </a>
-        <button type="button" onClick={copy} className="flex-1 rounded-full border border-white/25 px-6 py-4 text-sm font-semibold text-white transition-colors hover:bg-white/10" aria-live="polite">
+        <button type="button" onClick={copy} className="rounded-full border border-white/25 px-4 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10" aria-live="polite">
           {copied ? "Link copied ✓" : "Copy link"}
         </button>
       </div>
